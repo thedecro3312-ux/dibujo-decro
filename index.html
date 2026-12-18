@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DIBUJO-DECRO-APP v1.0.0 -->
+<!-- DIBUJO-DECRO-APP v1.0.1 -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -53,9 +53,20 @@ label{font-size:13px;color:var(--mut);display:block;margin:4px 0 2px}
 .design img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:7px}
 .design .nm{flex:1}
 @media(max-width:760px){#side{width:168px;flex-basis:168px}header .logo{font-size:15px}header button{padding:6px 8px;font-size:13px}}
+#boot{position:fixed;inset:0;background:#0d0d17;color:#f2f2ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:99;font-size:18px}
+#boot b{color:#ff7a1a;font-size:26px;letter-spacing:1px}
+#bootErr{color:#fda4af;max-width:80vw;text-align:center;font-size:14px}
 </style>
 </head>
 <body>
+<div id="boot"><b>Dibujo DECRO</b><span>Cargando tu lienzo… 🎨</span><div id="bootErr"></div></div>
+<script>
+window.addEventListener('error',function(e){
+  var b=document.getElementById('bootErr');
+  if(b)b.textContent='Algo falló al cargar: '+(e.message||'error desconocido')+
+    '. Cierra y vuelve a abrir; si se repite, pasa el log.txt de %LOCALAPPDATA%\Dibujo DECRO.';
+});
+</script>
 <header>
   <div class="logo">DIBUJO <b>DECRO</b> <span>🎨</span></div>
   <button id="bUndo" title="Deshacer (Ctrl+Z)">↩</button>
@@ -68,7 +79,7 @@ label{font-size:13px;color:var(--mut);display:block;margin:4px 0 2px}
   <button id="bOpen">📂 Mis diseños</button>
   <button id="bShirt">👕 Playera</button>
   <button id="bExport" class="act">⬇ Exportar</button>
-  <span id="ver">v1.0.0</span>
+  <span id="ver">v1.0.1</span>
 </header>
 <main>
   <nav id="tools"></nav>
@@ -400,6 +411,7 @@ $('bNew').onclick=()=>{if(!confirm('¿Lienzo nuevo? Lo no guardado se pierde (el
     if(auto&&auto.layers&&auto.layers.length){await loadDesign(auto);
       toast('Recuperé tu dibujo anterior 🎨')}}catch(e){}
   fit();
+  const boot=document.getElementById('boot');if(boot)boot.remove();
   if(new URLSearchParams(location.search).has('actualizado'))
     toast('¡Dibujo DECRO se actualizó solo! 🧡');
 })();
