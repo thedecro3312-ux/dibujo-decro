@@ -79,7 +79,7 @@ window.addEventListener('error',function(e){
   <button id="bOpen">📂 Mis diseños</button>
   <button id="bShirt">👕 Playera</button>
   <button id="bExport" class="act">⬇ Exportar</button>
-  <span id="ver">v1.0.1</span>
+  <span id="ver">v1.0.2</span>
 </header>
 <main>
   <nav id="tools"></nav>
@@ -89,6 +89,10 @@ window.addEventListener('error',function(e){
     <div><h3>Pincel</h3>
       <label>Tamaño <span id="sizeLbl"></span></label><input type="range" id="size" min="1" max="220" value="26">
       <label>Opacidad <span id="opLbl"></span></label><input type="range" id="opac" min="5" max="100" value="100">
+    </div>
+    <div><h3>Simetría</h3>
+      <div class="row"><button id="symOff" class="act">Sin simetría</button><button id="symV">↔ Espejo</button><button id="sym4">✦ 4 lados</button></div>
+      <p style="color:var(--mut);font-size:12px;margin:6px 0">Dibuja de un lado y se repite solo, ideal para alas, caras y mandalas.</p>
     </div>
     <div id="textBox" style="display:none"><h3>Texto</h3>
       <input type="text" id="txt" placeholder="Escribe y toca el lienzo">
@@ -171,6 +175,7 @@ function renderLayers(){const box=$('layers');box.innerHTML='';
   if(layers[active])$('layerOp').value=layers[active].op*100}
 /* herramientas */
 const TOOLS=[['brush','🖌','Pincel'],['pencil','✏️','Lápiz'],['marker','🖍','Marcador'],
+ ['spray','💨','Aerógrafo'],['neon','✨','Neón'],['blur','🌫','Difuminar'],
  ['eraser','🧽','Borrador'],['fill','🪣','Relleno'],['picker','💧','Cuentagotas'],
  ['line','📏','Línea'],['rect','⬛','Rectángulo'],['circle','⭕','Círculo'],
  ['text','T','Texto'],['move','✋','Mover capa']];
@@ -182,6 +187,12 @@ function setTool(id){tool=id;document.querySelectorAll('#tools button')
   $('textBox').style.display=id==='text'?'block':'none';
   cv.style.cursor=id==='move'?'grab':'crosshair'}
 setTool('brush');
+let sym='off';
+function setSym(v){sym=v;for(const [id,val] of [['symOff','off'],['symV','v'],['sym4','4']])
+  $(id).classList.toggle('act',val===v)}
+$('symOff').onclick=()=>setSym('off');$('symV').onclick=()=>setSym('v');$('sym4').onclick=()=>setSym('4');
+function symPts(pt){const r=[pt];if(sym==='v'||sym==='4')r.push({x:S-pt.x,y:pt.y});
+  if(sym==='4'){r.push({x:pt.x,y:S-pt.y});r.push({x:S-pt.x,y:S-pt.y})}return r}
 /* colores */
 const COLORS=['#111111','#ffffff','#e11d48','#f97316','#facc15','#22c55e','#14b8a6','#22d3ee','#3b82f6','#8b5cf6','#ec4899','#92400e','#6b7280','#7f1d1d','#14532d','#1e3a8a','#581c87','#831843'];
 for(const c of COLORS){const d=document.createElement('div');d.style.background=c;
@@ -217,11 +228,22 @@ function strokeStyle(g){g.strokeStyle=$('color').value;g.fillStyle=$('color').va
   const base=+$('size').value;
   g.lineWidth=tool==='pencil'?Math.max(2,base*0.35):tool==='marker'?base*1.6:base;
   g.globalAlpha=($('opac').value/100)*(tool==='marker'?0.55:1)}
-function seg(a,b){const L=layers[active],g=L.ctx;strokeStyle(g);
+function segOne(a,b){const L=layers[active],g=L.ctx;strokeStyle(g);
   g.globalCompositeOperation=tool==='eraser'?'destination-out':'source-over';
   if(tool==='eraser')g.globalAlpha=1;
-  g.beginPath();g.moveTo(a.x-L.x,a.y-L.y);g.lineTo(b.x-L.x,b.y-L.y);g.stroke();
-  g.globalCompositeOperation='source-over';g.globalAlpha=1;draw()}
+  if(tool==='neon'){g.shadowColor=$('color').value;g.shadowBlur=+$('size').value*1.2}
+  if(tool==='blur'){g.filter='blur('+Math.max(2,$('size').value/4)+'px)';
+    g.globalCompositeOperation='source-over'}
+  if(tool==='spray'){const r=+$('size').value*1.4,n=Math.round(r*2);
+    g.globalAlpha=($('opac').value/100)*0.5;
+    for(let i=0;i<n;i++){const ang=Math.random()*Math.PI*2,d=Math.sqrt(Math.random())*r;
+      g.beginPath();g.arc(b.x-L.x+Math.cos(ang)*d,b.y-L.y+Math.sin(ang)*d,
+        Math.max(1,$('size').value/14),0,Math.PI*2);g.fill()}}
+  else{g.beginPath();g.moveTo(a.x-L.x,a.y-L.y);g.lineTo(b.x-L.x,b.y-L.y);g.stroke()}
+  g.shadowBlur=0;g.filter='none';
+  g.globalCompositeOperation='source-over';g.globalAlpha=1}
+function seg(a,b){const as=symPts(a),bs=symPts(b);
+  for(let i=0;i<as.length;i++)segOne(as[i],bs[i]);draw()}
 function shape(a,b){const L=layers[active],g=L.ctx;
   g.clearRect(0,0,S,S);g.drawImage(snap,0,0);strokeStyle(g);
   const x=a.x-L.x,y=a.y-L.y,x2=b.x-L.x,y2=b.y-L.y;

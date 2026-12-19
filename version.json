@@ -1,6 +1,6 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.2",
   "html_url": "https://thedecro3312-ux.github.io/dibujo-decro/index.html",
   "installer_url": "https://thedecro3312-ux.github.io/dibujo-decro/Dibujo-DECRO-Instalador-v1.0.1.exe",
-  "notes": "Arreglo de la ventana en blanco al abrir: arranque WebView2 reforzado, pantalla de carga y registro de errores."
+  "notes": "Nuevas herramientas: aerógrafo, neón, difuminar y simetría (espejo y 4 lados)."
 }
